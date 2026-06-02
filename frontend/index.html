@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- AUTH PAGE -->
+  <div id="auth-page" class="page active">
+    <div class="auth-container">
+      <div class="auth-box">
+        <div class="auth-logo">
+          <i class="fas fa-check-circle"></i>
+          <h1>TaskFlow</h1>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+          <button class="auth-tab" onclick="switchTab('register')">Register</button>
+        </div>
+        <div id="login-form" class="auth-form active">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" placeholder="Enter your email"/>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password"/>
+          </div>
+          <div id="login-error" class="error-msg"></div>
+          <button class="btn-primary" onclick="login()">Login</button>
+        </div>
+        <div id="register-form" class="auth-form">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="reg-username" placeholder="Enter your username"/>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="reg-email" placeholder="Enter your email"/>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="reg-password" placeholder="Min 6 characters"/>
+          </div>
+          <div id="register-error" class="error-msg"></div>
+          <button class="btn-primary" onclick="register()">Register</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP PAGE -->
+  <div id="app-page" class="page">
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <i class="fas fa-check-circle"></i>
+        <span>TaskFlow</span>
+      </div>
+      <div class="user-info">
+        <i class="fas fa-user-circle"></i>
+        <span id="username-display">User</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" onclick="resetAllFilters(event)">
+          <i class="fas fa-list"></i> All Tasks
+        </a>
+        <a href="#" class="nav-item" onclick="setStatusFilter('completed', event)">
+          <i class="fas fa-check-circle"></i> Completed
+        </a>
+        <a href="#" class="nav-item" onclick="setStatusFilter('not-completed', event)">
+          <i class="fas fa-circle"></i> Not Completed
+        </a>
+        <a href="#" class="nav-item" onclick="setPriorityFilter('high', event)">
+          <i class="fas fa-arrow-up"></i> High Priority
+        </a>
+        <a href="#" class="nav-item" onclick="setPriorityFilter('low', event)">
+          <i class="fas fa-arrow-down"></i> Low Priority
+        </a>
+      </nav>
+      <button class="btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+
+    <div class="main-content">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <h2 id="page-title">All Tasks</h2>
+          <div class="view-toggle">
+            <button class="view-btn active" data-view="by-day" onclick="setViewMode('by-day')">
+              <i class="fas fa-th"></i> By Day
+            </button>
+            <button class="view-btn" data-view="all" onclick="setViewMode('all')">
+              <i class="fas fa-list"></i> All Tasks
+            </button>
+          </div>
+        </div>
+        <div class="top-bar-actions">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="search-input" placeholder="Search tasks..." oninput="searchTasks()"/>
+          </div>
+          <button class="btn-primary" onclick="openModal()">
+            <i class="fas fa-plus"></i> New Task
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card">
+          <span id="stat-all">0</span>
+          <label>Total</label>
+        </div>
+        <div class="stat-card done">
+          <span id="stat-done">0</span>
+          <label>Completed</label>
+        </div>
+        <div class="stat-card notdone">
+          <span id="stat-notdone">0</span>
+          <label>Not Completed</label>
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filters-section">
+        <div class="filter-row">
+          <span class="filter-label"><i class="fas fa-circle-check"></i> Status</span>
+          <div class="filter-btns">
+            <button class="filter-btn active" data-status="all" onclick="setStatusFilter('all', event)">All</button>
+            <button class="filter-btn" data-status="completed" onclick="setStatusFilter('completed', event)">✅ Completed</button>
+            <button class="filter-btn" data-status="not-completed" onclick="setStatusFilter('not-completed', event)">⬜ Not Completed</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label"><i class="fas fa-flag"></i> Priority</span>
+          <div class="filter-btns">
+            <button class="filter-btn active" data-priority="all" onclick="setPriorityFilter('all', event)">All</button>
+            <button class="filter-btn" data-priority="high" onclick="setPriorityFilter('high', event)">🔴 High</button>
+            <button class="filter-btn" data-priority="low" onclick="setPriorityFilter('low', event)">🟢 Low</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tasks-container" class="tasks-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="task-modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">New Task</h3>
+        <button onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="task-title" placeholder="Task title"/>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="task-description" placeholder="Task description" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="task-priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="task-status">
+            <option value="pending">⬜ Not Completed</option>
+            <option value="completed">✅ Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="task-due-date"/>
+      </div>
+      <div id="modal-error" class="error-msg"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveTask()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

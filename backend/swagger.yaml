@@ -1,0 +1,273 @@
+openapi: 3.0.0
+info:
+  title: TaskFlow API
+  description: REST API for TaskFlow - Task Management System
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        created_at:
+          type: string
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        due_date:
+          type: string
+        user_id:
+          type: integer
+        created_at:
+          type: string
+        updated_at:
+          type: string
+
+paths:
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username:
+                  type: string
+                  example: mohanad
+                email:
+                  type: string
+                  example: mohanad@email.com
+                password:
+                  type: string
+                  example: "123456"
+      responses:
+        "201":
+          description: User registered successfully
+        "400":
+          description: Validation error
+        "409":
+          description: Email already registered
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: mohanad@email.com
+                password:
+                  type: string
+                  example: "123456"
+      responses:
+        "200":
+          description: Login successful
+        "401":
+          description: Invalid credentials
+
+  /tasks:
+    get:
+      tags:
+        - Tasks
+      summary: Get all tasks
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        "401":
+          description: Unauthorized
+
+    post:
+      tags:
+        - Tasks
+      summary: Create a new task
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                  example: Study for exam
+                description:
+                  type: string
+                  example: Study chapters 1-5
+                priority:
+                  type: string
+                  enum: [low, medium, high]
+                  example: high
+                status:
+                  type: string
+                  enum: [pending, completed]
+                  example: pending
+                due_date:
+                  type: string
+                  example: "2026-06-10"
+      responses:
+        "201":
+          description: Task created successfully
+        "400":
+          description: Validation error
+        "401":
+          description: Unauthorized
+
+  /tasks/search:
+    get:
+      tags:
+        - Tasks
+      summary: Search tasks by keyword
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: keyword
+          required: true
+          schema:
+            type: string
+          example: study
+      responses:
+        "200":
+          description: Search results
+        "400":
+          description: Keyword is required
+        "401":
+          description: Unauthorized
+
+  /tasks/{id}:
+    get:
+      tags:
+        - Tasks
+      summary: Get a single task
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task found
+        "404":
+          description: Task not found
+        "401":
+          description: Unauthorized
+
+    put:
+      tags:
+        - Tasks
+      summary: Update a task
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                priority:
+                  type: string
+                  enum: [low, medium, high]
+                status:
+                  type: string
+                  enum: [pending, completed]
+                due_date:
+                  type: string
+      responses:
+        "200":
+          description: Task updated successfully
+        "404":
+          description: Task not found
+        "401":
+          description: Unauthorized
+
+    delete:
+      tags:
+        - Tasks
+      summary: Delete a task
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task deleted successfully
+        "404":
+          description: Task not found
+        "401":
+          description: Unauthorized
